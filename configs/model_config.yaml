@@ -1,0 +1,97 @@
+# configs/model_config.yaml
+# RailGuard AI — ML Model Configuration
+
+target:
+  column: "failure_within_7d"
+  positive_class: 1
+  description: "Binary: will this locomotive have a failure event in the next 7 days?"
+
+features:
+  exclude_columns:
+    - loco_id
+    - date
+    - failure_date
+    - failure_within_7d
+    - split
+
+  sensor_features:
+    - engine_temp_c
+    - oil_pressure_psi
+    - vibration_g
+    - brake_pressure_psi
+    - fuel_flow_gph
+    - coolant_temp_c
+    - traction_motor_temp_c
+    - axle_speed_rpm
+
+  engineered_features:
+    rolling_stats: ["mean", "max", "std", "min"]
+    windows: [1, 6, 24, 168]
+    lag_periods: [1, 6, 24, 48, 168]
+    derived:
+      - engine_temp_delta_24h
+      - vibration_trend_7d
+      - brake_pressure_deviation
+      - maintenance_days_since_last
+      - mileage_since_last_overhaul
+      - route_stress_score
+      - consecutive_anomaly_count
+
+training:
+  test_size: 0.2
+  val_size: 0.1
+  time_based_split: true    # Always split on time, never random
+  split_date: "2024-09-01"
+
+  class_weight: "balanced"  # Handle class imbalance
+  cv_folds: 5
+
+models:
+  baseline:
+    type: logistic_regression
+    params:
+      C: 1.0
+      max_iter: 1000
+      class_weight: balanced
+
+  xgboost:
+    type: xgboost
+    params:
+      n_estimators: 300
+      max_depth: 6
+      learning_rate: 0.05
+      subsample: 0.8
+      colsample_bytree: 0.8
+      scale_pos_weight: 11   # ~8% positive rate → 92/8 ≈ 11
+      eval_metric: auc
+      tree_method: hist       # Fast CPU training
+      n_jobs: 8               # Use all 8 cores of Ryzen 7 8700G
+      random_state: 42
+
+  lightgbm:
+    type: lightgbm
+    params:
+      n_estimators: 300
+      num_leaves: 63
+      learning_rate: 0.05
+      subsample: 0.8
+      colsample_bytree: 0.8
+      is_unbalance: true
+      n_jobs: 8
+      random_state: 42
+
+evaluation:
+  primary_metric: roc_auc
+  secondary_metrics:
+    - average_precision
+    - f1_score
+    - precision_at_k_20
+    - recall_at_k_20
+  threshold: 0.40            # Decision threshold for binary classification
+  top_k: 20                  # For Precision@K evaluation
+
+inference:
+  risk_threshold_high: 0.75
+  risk_threshold_medium: 0.40
+  batch_size: 500
+  output_table: locomotive_risk_scores

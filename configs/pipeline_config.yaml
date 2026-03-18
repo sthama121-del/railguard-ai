@@ -1,0 +1,65 @@
+# configs/pipeline_config.yaml
+# RailGuard AI — Pipeline Configuration
+
+simulation:
+  num_locomotives: 150
+  simulation_days: 365
+  telemetry_frequency_minutes: 60   # 1 reading per hour per locomotive
+  failure_rate: 0.08                 # ~8% of locomotive-weeks result in failure
+  seed: 42
+
+  locomotive_models:
+    - name: "GE ES44AC"
+      count: 60
+      horsepower: 4400
+      failure_profile: "traction_motor_prone"
+    - name: "EMD SD70ACe"
+      count: 50
+      horsepower: 4300
+      failure_profile: "bearing_prone"
+    - name: "GE AC4400CW"
+      count: 40
+      horsepower: 4400
+      failure_profile: "brake_prone"
+
+  routes:
+    - name: "Transcon"
+      stress_factor: 0.7
+      gradient_max: 2.1
+    - name: "Coal_Corridor"
+      stress_factor: 0.9
+      gradient_max: 3.5
+    - name: "Grain_Belt"
+      stress_factor: 0.4
+      gradient_max: 0.8
+    - name: "Intermodal_NW"
+      stress_factor: 0.6
+      gradient_max: 2.8
+
+etl:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  features_dir: "data/features"
+  db_path: "data/railguard.duckdb"
+
+  rolling_windows_hours: [1, 6, 24, 168]   # 1h, 6h, 1d, 7d
+  lag_features_hours: [1, 6, 24, 48, 168]
+
+  quality_checks:
+    max_null_rate: 0.05
+    sensor_bounds:
+      engine_temp_c: [40, 120]
+      oil_pressure_psi: [30, 80]
+      vibration_g: [0, 5]
+      brake_pressure_psi: [80, 130]
+      fuel_flow_gph: [0, 60]
+      coolant_temp_c: [70, 110]
+      traction_motor_temp_c: [60, 150]
+      axle_speed_rpm: [0, 1200]
+
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  logs_dir: "logs"
+  docs_dir: "data/documents"
+  chromadb_dir: "data/chromadb"

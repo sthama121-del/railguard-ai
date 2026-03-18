@@ -1,0 +1,75 @@
+# configs/agent_config.yaml
+# RailGuard AI — LangGraph Agent Configuration
+
+llm:
+  primary_model: "mistral:7b-instruct-q4_K_M"
+  fallback_model: "phi3:mini"
+  base_url: "http://localhost:11434"
+  temperature: 0.1              # Low temperature for factual responses
+  max_tokens: 1024
+  timeout_seconds: 60
+
+embeddings:
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  use_ollama_embeddings: false  # Use sentence-transformers (faster on CPU)
+  ollama_embed_model: "nomic-embed-text"
+
+rag:
+  collection_name: "railguard_docs"
+  chromadb_dir: "data/chromadb"
+  chunk_size: 512
+  chunk_overlap: 64
+  top_k_retrieval: 5
+  score_threshold: 0.70         # Minimum similarity score to include
+
+  document_types:
+    - maintenance_log
+    - work_order
+    - inspection_report
+    - operator_note
+    - repair_manual
+
+agent:
+  max_iterations: 8
+  enable_reasoning_trace: true
+  citation_style: "inline"      # Include doc references in response
+
+  rag:
+    chunk_size: 500
+    chunk_overlap: 50
+    collection_name: railguard_docs
+    n_results: 5
+
+  query_classification:
+    structured_keywords:
+      - "risk score"
+      - "highest risk"
+      - "how many"
+      - "which locomotives"
+      - "failure rate"
+      - "last N days"
+    unstructured_keywords:
+      - "maintenance history"
+      - "inspection report"
+      - "what did technician"
+      - "operator note"
+      - "repair manual"
+    hybrid_keywords:
+      - "why is"
+      - "explain"
+      - "summarize evidence"
+      - "show me everything"
+
+  system_prompt: |
+    You are RailGuard AI, an intelligent maintenance assistant for a freight railroad fleet.
+    You have access to structured locomotive sensor data, ML risk predictions, and unstructured
+    maintenance documents including technician notes, inspection reports, and work orders.
+
+    When answering questions:
+    1. Ground every claim in evidence from the retrieved data
+    2. Cite specific documents, dates, and locomotive IDs
+    3. Clearly distinguish between ML model predictions and historical observations
+    4. If data is insufficient, say so explicitly — do not hallucinate
+    5. Format responses clearly for a maintenance planner audience
+
+    Always end with: "Confidence: [HIGH/MEDIUM/LOW] based on [N] evidence sources"

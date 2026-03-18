@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Data (large files — regenerate with simulate_data.py)
+data/raw/*.csv
+data/processed/*.parquet
+data/features/*.parquet
+data/chromadb/
+data/railguard.duckdb
+
+# Models (regenerate with train_model.py)
+models/*.pkl
+models/*.json
+models/*.txt
+!models/.gitkeep
+
+# MLflow
+mlruns/
+!mlruns/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+*.env
+
+# Coverage
+htmlcov/
+.coverage
